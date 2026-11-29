@@ -1,20 +1,19 @@
-# PianoBot
+# PianoBot 2.0
 
-App Android tự đánh đàn (3 hàng × 7 phím DO–XI) theo file MIDI.
+App Android tự đánh đàn (3 hàng × 7 phím trắng (21 phím)) theo bài hát.
 
-## Build APK bằng GitHub (không cần Android Studio)
-1. Tạo repo mới, tải toàn bộ file trong thư mục này lên (giữ nguyên thư mục `.github`).
-2. Vào tab **Actions** → chạy **Build APK** (tự chạy khi push).
-3. Mở lần chạy xong → mục **Artifacts** → tải `PianoBot-APK` → giải nén → cài `app-debug.apk`.
+- Thêm **nhiều bài** cùng lúc: file MIDI hoặc **MP3/M4A/WAV** (tự nhận diện nốt bằng Basic Pitch ngay trên máy).
+- Mỗi bài có **cài đặt riêng** (track, số nốt cùng lúc, lọc nốt nhẹ, giãn nhịp, dịch giọng, tốc độ).
+- Nút **Tự tối ưu**: chọn bản sắp xếp đầy đủ nhất mà vẫn đánh kịp.
+- Bảng điều khiển nổi trong game: bài trước/sau, phát/dừng, tua, tốc độ, căn phím, kéo di chuyển.
+
+## Build APK bằng GitHub
+1. Tải toàn bộ file lên repo (giữ thư mục `.github`).
+2. Tab **Actions** → **Build APK** → tải artifact `PianoBot-APK`.
 
 ## Dùng
-1. Mở app → làm lần lượt bước 1–4.
-2. Mở game, mở bàn phím đàn, bấm **Căn phím** trên nút nổi, chạm phím DO hàng trên cùng rồi phím XI hàng dưới cùng.
-3. Bấm ▶ để đánh, ■ để dừng.
+1. Mở app: bật Trợ năng, cấp quyền hiện trên ứng dụng khác.
+2. ➕ Thêm bài, chọn bài trong danh sách, chỉnh cài đặt nếu cần.
+3. Bấm "Hiện bảng điều khiển nổi", mở game, mở bàn phím đàn, bấm **Căn phím** (chạm giữa phím DO hàng trên cùng rồi XI hàng dưới cùng), bấm ▶.
 
-## Đổi mp3 → MIDI (trên máy tính)
-```
-pip install basic-pitch
-basic-pitch ./out ten_bai.mp3
-```
-File `.mid` nằm trong thư mục `out`, chép sang điện thoại.
+Mô hình nhận diện nốt: Basic Pitch của Spotify (Apache-2.0), xem NOTICE.md.

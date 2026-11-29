@@ -1,9 +1,10 @@
 package com.example.pianobot
 
-data class Note(val timeMs: Long, val midi: Int)
+data class Note(val timeMs: Long, val midi: Int, val track: Int, val vel: Int, val durMs: Long)
+class Midi(val notes: List<Note>, val names: Map<Int, String>)
 
 object MidiParser {
-    fun parse(data: ByteArray): List<Note> {
+    fun parse(data: ByteArray): Midi {
         var p = 0
         fun u8() = data[p++].toInt() and 0xFF
         fun u16() = (u8() shl 8) or u8()
@@ -25,7 +26,8 @@ object MidiParser {
         p = 8 + headLen
 
         val tempos = ArrayList<Pair<Long, Int>>() // tick -> µs mỗi nốt đen
-        val ons = ArrayList<Pair<Long, Int>>()    // tick -> midi
+        val ons = ArrayList<IntArray>() // tick, midi, track, vel, endTick
+        val names = HashMap<Int, String>()
 
         for (t in 0 until nTracks) {
             if (p + 8 > data.size) break
@@ -34,6 +36,7 @@ object MidiParser {
             val end = minOf(p + len, data.size)
             var tick = 0L
             var status = 0
+            val open = HashMap<Int, IntArray>()
             while (p < end) {
                 tick += vlq()
                 val b = u8()
@@ -43,6 +46,8 @@ object MidiParser {
                         val us = (u8() shl 16) or (u8() shl 8) or u8()
                         tempos.add(tick to us)
                         p += l - 3
+                    } else if (type == 0x03) {
+                        names[t] = String(data, p, l); p += l
                     } else p += l
                 } else if (b == 0xF0 || b == 0xF7) {
                     p += vlq()
@@ -52,7 +57,12 @@ object MidiParser {
                     val ch = status and 0x0F
                     val d1 = u8()
                     val d2 = if (hi == 0xC0 || hi == 0xD0) 0 else u8()
-                    if (hi == 0x90 && d2 > 0 && ch != 9) ons.add(tick to d1)
+                    if (hi == 0x90 && d2 > 0 && ch != 9) {
+                        val n = intArrayOf(tick.toInt(), d1, t, d2, tick.toInt() + div / 4)
+                        ons.add(n); open[ch * 128 + d1] = n
+                    } else if (hi == 0x80 || (hi == 0x90 && d2 == 0)) {
+                        open.remove(ch * 128 + d1)?.let { it[4] = tick.toInt() }
+                    }
                 }
             }
             p = end
@@ -74,6 +84,6 @@ object MidiParser {
             return ms.toLong()
         }
 
-        return ons.map { Note(tickToMs(it.first), it.second) }.sortedBy { it.timeMs }
+        return Midi(ons.map { Note(tickToMs(it[0].toLong()), it[1], it[2], it[3], tickToMs(it[4].toLong()) - tickToMs(it[0].toLong())) }.sortedBy { it.timeMs }, names)
     }
 }

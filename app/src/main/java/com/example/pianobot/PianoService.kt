@@ -3,7 +3,6 @@ package com.example.pianobot
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
-import android.graphics.PointF
 import android.view.accessibility.AccessibilityEvent
 
 class PianoService : AccessibilityService() {
@@ -16,7 +15,7 @@ class PianoService : AccessibilityService() {
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {}
     override fun onInterrupt() {}
 
-    fun tap(points: List<PointF>) {
+    fun tap(points: List<Pt>) {
         if (points.isEmpty()) return
         val b = GestureDescription.Builder()
         points.take(9).forEach { p ->
